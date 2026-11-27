@@ -1,0 +1,884 @@
+{
+  "schema": "bmo.emotion-gallery.v1",
+  "source": {
+    "filename": "BMO_Screen_v13_2_7inch_preview_v10.html",
+    "sha256": "8c3ef98ba0e0645213c95295a24d7353fc2865b5ad9bc85390360c4ec9b78c82",
+    "copied_to_repository": false
+  },
+  "code_reference": {
+    "repository": "GUNOBAE/BGH_BMO",
+    "commit": "58258fb9c150ddba73513580ef4217da18850bca",
+    "singing_script_sha256": {
+      "bmo_singing_a02.js": "60f1322ffcea355c02388840f9ba8dfd452804f49d61a7b72c4408e3aea98244",
+      "bmo_music_analysis.js": "1657016adfe242f0e062fd1b6b1fc25a1b7d9910aa0f6bb0b3409869a608f674",
+      "bmo_singing_plan.js": "1eab651edb04655842bb8548b5c265a5f3afec00666cb7973fd76aa3256033f1"
+    }
+  },
+  "capture": {
+    "selector": "svg#face",
+    "size_pixels": [
+      800,
+      480
+    ],
+    "device_scale_factor": 1,
+    "background": "original R10 #CBFAD3",
+    "temporary_hidden_ui": [
+      "#exit"
+    ],
+    "face_paths_transforms_and_palette_edited": false
+  },
+  "input": {
+    "kind": "synthetic_silent_visual_examples",
+    "paid_api_calls": 0,
+    "device_calls": 0,
+    "external_audio_files": 0,
+    "audio_playback": false
+  },
+  "limits": [
+    "Documentation visuals, not Pi LCD or acoustic acceptance.",
+    "GIF timing and synthetic input are examples, not a recorded dialogue or song.",
+    "Singing follows whole-mix energy events; it is not phoneme or lyric recognition."
+  ],
+  "items": [
+    {
+      "file": "neutral.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "neutral",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open",
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "neutral",
+        "selectedEmotion": "neutral",
+        "activity": "idle",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-neutral-closed",
+        "eyeHref": "#eye-neutral-open",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "ea4fa2ba1def7b2f68c8434472b2f62ea506334df6f939ae9f647c6213a37b11",
+      "bytes": 4930
+    },
+    {
+      "file": "happy.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "happy",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open",
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "happy",
+        "selectedEmotion": "happy",
+        "activity": "idle",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-happy-closed",
+        "eyeHref": "#eye-happy-open",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "4cebffa53cbcbbc4857cbb15f031f6686e996fab07211a96b63e35fe50b75d55",
+      "bytes": 6369
+    },
+    {
+      "file": "sad.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "sad",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open",
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "sad",
+        "selectedEmotion": "sad",
+        "activity": "idle",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-sad-closed",
+        "eyeHref": "#eye-sad-open",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "454333f431219c34e22256b5838fc81585eca91fc076b38a5edc50020960901b",
+      "bytes": 5998
+    },
+    {
+      "file": "surprised.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "surprised",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open",
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "surprised",
+        "selectedEmotion": "surprised",
+        "activity": "idle",
+        "speech": "off",
+        "mouth": "rest",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-surprised-rest",
+        "eyeHref": "#eye-surprised-open-rest",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1.0185,
+        "surpriseStage": "held-o",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "575c4cb47461e08a0e044a0e4c8bae7a5d2c0a9445562d1279387038a82752c4",
+      "bytes": 5576
+    },
+    {
+      "file": "angry.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "angry",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open",
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": {
+          "entry": 1,
+          "blinkLift": 0,
+          "li": 1,
+          "ri": 1,
+          "ly": 0,
+          "ry": 0
+        },
+        "emotion": "angry",
+        "selectedEmotion": "angry",
+        "activity": "idle",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-angry-closed",
+        "eyeHref": "#eye-angry-open",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "30ca69a2f3b12f15ed891ceb56f79d21ecbc5c4497ba94e37cc21f7e8d17be38",
+      "bytes": 6666
+    },
+    {
+      "file": "crying.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "crying",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open",
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "crying",
+        "selectedEmotion": "crying",
+        "activity": "idle",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-crying-closed",
+        "eyeHref": "#eye-crying-open",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 8,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "534ea8fe574e3ac6c4e0da529a8f2bec30b075b1742cf27fc5bc33032d4a4fc3",
+      "bytes": 10012
+    },
+    {
+      "file": "listening.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "happy",
+          "activity": "listening",
+          "time": 1.22,
+          "activityStart": 0,
+          "cryStart": 0,
+          "blink": "open",
+          "eyeOnly": [
+            0,
+            0
+          ],
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "happy",
+        "selectedEmotion": "happy",
+        "activity": "listening",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0.95,
+          "y": -0.8
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-happy-closed",
+        "eyeHref": "#eye-happy-open",
+        "origin": "translate(39.900 0.580)",
+        "eyeOffset": "translate(0.000 0.000)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 13,
+        "tearCount": 0,
+        "time": 1.22,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "96cdd170f3ff496d21a0600c1511eff4502fbc5ebf202b192cbdc7dd7a35bf35",
+      "bytes": 6435
+    },
+    {
+      "file": "thinking.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "happy",
+          "activity": "thinking",
+          "time": 2.0,
+          "activityStart": 0,
+          "cryStart": 0,
+          "blink": "open",
+          "eyeOnly": [
+            -0.16,
+            -0.08
+          ],
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "happy",
+        "selectedEmotion": "happy",
+        "activity": "thinking",
+        "speech": "off",
+        "mouth": "hmm",
+        "blink": "open",
+        "gaze": {
+          "x": -0.82,
+          "y": -0.7
+        },
+        "eyeOnly": {
+          "x": -0.16,
+          "y": -0.08
+        },
+        "mouthHref": "#mouth-thinking-hmm",
+        "eyeHref": "#eye-happy-open",
+        "origin": "translate(-34.440 -9.720)",
+        "eyeOffset": "translate(-12.400 -3.760)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "41393578f39f003cc3abdaeb689c3029612d6be09f8a99f0c64f20bea190f22c",
+      "bytes": 5400
+    },
+    {
+      "file": "crying-listening.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "crying",
+          "activity": "listening",
+          "time": 1.22,
+          "activityStart": 0,
+          "cryStart": 0,
+          "blink": "open",
+          "eyeOnly": [
+            0,
+            0
+          ],
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "crying",
+        "selectedEmotion": "crying",
+        "activity": "listening",
+        "speech": "off",
+        "mouth": "closed",
+        "blink": "open",
+        "gaze": {
+          "x": 0.95,
+          "y": -0.8
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-crying-closed",
+        "eyeHref": "#eye-crying-open",
+        "origin": "translate(39.900 0.580)",
+        "eyeOffset": "translate(0.000 0.000)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 13,
+        "tearCount": 8,
+        "time": 1.22,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "a2fa8e6f203b4298c680b7ee8e1a3c59bd0ca20698a1cd8f4612243309832d1c",
+      "bytes": 9955
+    },
+    {
+      "file": "crying-thinking.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "crying",
+          "activity": "thinking",
+          "time": 2.0,
+          "activityStart": 0,
+          "cryStart": 0,
+          "blink": "open",
+          "eyeOnly": [
+            -0.16,
+            -0.08
+          ],
+          "tears": true
+        },
+        "external_mouth": null
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "crying",
+        "selectedEmotion": "crying",
+        "activity": "thinking",
+        "speech": "off",
+        "mouth": "hmm",
+        "blink": "open",
+        "gaze": {
+          "x": -0.82,
+          "y": -0.7
+        },
+        "eyeOnly": {
+          "x": -0.16,
+          "y": -0.08
+        },
+        "mouthHref": "#mouth-thinking-hmm",
+        "eyeHref": "#eye-crying-open",
+        "origin": "translate(-34.440 -9.720)",
+        "eyeOffset": "translate(-12.400 -3.760)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 8,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "e73a88429419abac0a39a5ac1227f98b25ec6764083f76bb02c304329fa632b1",
+      "bytes": 9552
+    },
+    {
+      "file": "speaking.png",
+      "kind": "original_face_png",
+      "input": {
+        "inspect": {
+          "emotion": "happy",
+          "activity": "idle",
+          "time": 2,
+          "blink": "open"
+        },
+        "external_mouth": "open"
+      },
+      "observed": {
+        "version": "13.2",
+        "artworkRevision": "review-r10",
+        "brows": null,
+        "emotion": "happy",
+        "selectedEmotion": "happy",
+        "activity": "idle",
+        "speech": "external",
+        "mouth": "open",
+        "blink": "open",
+        "gaze": {
+          "x": 0,
+          "y": 0
+        },
+        "eyeOnly": {
+          "x": 0,
+          "y": 0
+        },
+        "mouthHref": "#mouth-happy-open",
+        "eyeHref": "#eye-happy-open",
+        "origin": "translate(0.000 9.180)",
+        "eyeOffset": "translate(0.000 2.720)",
+        "eyeScale": 1,
+        "surpriseStage": "inactive",
+        "nod": 0,
+        "tearCount": 0,
+        "time": 2,
+        "paused": true,
+        "audioPlaying": false,
+        "hasAudio": false,
+        "cueCount": 0,
+        "error": ""
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "48f47102fba95854218fcd099da8316ddc8fb3d7e1753ccd46cbdec5033cde63",
+      "bytes": 12359
+    },
+    {
+      "file": "surprise.gif",
+      "kind": "original_demo_cues_gif",
+      "fps": 12,
+      "duration_seconds": 4,
+      "input": "R10 embedded silent demo mouth cues",
+      "observed_mouths": [
+        "body",
+        "closed",
+        "grit",
+        "high",
+        "mid",
+        "small",
+        "wide"
+      ],
+      "observed_eye_scales": [
+        0.82,
+        0.9665,
+        0.9954,
+        1.0877,
+        1.1385,
+        1.2492,
+        1.3
+      ],
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 19,
+      "sha256": "3b743c7bb78c1d74ca744a6fcd0a21174eae1285aec7495a6134c71b942bd5a4",
+      "bytes": 69014
+    },
+    {
+      "file": "crying-cycle.gif",
+      "kind": "original_activity_examples_gif",
+      "fps": 12,
+      "duration_seconds": 6,
+      "input": "Synthetic idle/listening/thinking/speaking/idle schedule; continuous original tear time",
+      "observed_emotions": [
+        "crying"
+      ],
+      "observed_max_tears": 8,
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 69,
+      "sha256": "1c421426d6db0d0f4bdcb7debf2f4dffe85f231259eca181bde96ce6a81b671f",
+      "bytes": 170401
+    },
+    {
+      "file": "joyful.png",
+      "kind": "supplied_singing_renderer_png",
+      "input": {
+        "mood": "joyful",
+        "synthetic_profile_time": 0.34
+      },
+      "observed": {
+        "active": true,
+        "visible": true,
+        "time": 0.34,
+        "mood": "joyful",
+        "mouth": "full",
+        "mouthAsset": "#a02-mouth-full",
+        "eyes": "joyful-closed",
+        "paused": false,
+        "noteCount": 1,
+        "source": "audio-event-plan",
+        "bpm": 129.0403289794922
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "2d518d3e00de824e47fc95c9d2a7b251a4f4c5daf0e5a8cdff6fcdb9d64ed330",
+      "bytes": 14731
+    },
+    {
+      "file": "joyful.gif",
+      "kind": "supplied_singing_pipeline_gif",
+      "fps": 12,
+      "duration_seconds": 4,
+      "input": "Synthetic envelopes through original analyzer/planner/renderer",
+      "observed_mouths": [
+        "bridge",
+        "closed",
+        "full",
+        "open",
+        "round",
+        "teeth"
+      ],
+      "observed_max_notes": 1,
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 40,
+      "sha256": "3a7a8bc38ba988dd4e8ca74c489fe75faab70553390562a2a8dc0b8420b54f33",
+      "bytes": 119780
+    },
+    {
+      "file": "gentle.png",
+      "kind": "supplied_singing_renderer_png",
+      "input": {
+        "mood": "gentle",
+        "synthetic_profile_time": 0.34
+      },
+      "observed": {
+        "active": true,
+        "visible": true,
+        "time": 0.34,
+        "mood": "gentle",
+        "mouth": "full",
+        "mouthAsset": "#a02-legacy-mouth-high",
+        "eyes": "closed",
+        "paused": false,
+        "noteCount": 1,
+        "source": "audio-event-plan",
+        "bpm": 129.0403289794922
+      },
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 1,
+      "sha256": "9c39d1585bac31ad88671224457f6d3cbc3e9ade3211843dac5028c925a618a4",
+      "bytes": 10252
+    },
+    {
+      "file": "gentle.gif",
+      "kind": "supplied_singing_pipeline_gif",
+      "fps": 12,
+      "duration_seconds": 4,
+      "input": "Synthetic envelopes through original analyzer/planner/renderer",
+      "observed_mouths": [
+        "bridge",
+        "closed",
+        "full",
+        "open",
+        "round",
+        "teeth"
+      ],
+      "observed_max_notes": 1,
+      "size_pixels": [
+        800,
+        480
+      ],
+      "frames": 37,
+      "sha256": "806c116ba5fb4e00ef482e036e586678335fb92deadb8c1bb681580596b17081",
+      "bytes": 71310
+    },
+    {
+      "file": "emotions-overview.png",
+      "kind": "labeled_contact_sheet",
+      "input": "Six original 800x480 PNGs, uniformly resized to 400x240, with labels outside each face",
+      "size_pixels": [
+        1280,
+        690
+      ],
+      "frames": 1,
+      "sha256": "bcacf2e0b1132786fd5ecb6cb4cc2189b660ed11b02c610d9c15f393e0d0aabc",
+      "bytes": 52418
+    }
+  ],
+  "renderer": {
+    "engine": "Chromium",
+    "version": "158.0.8127.0",
+    "native_viewport": {
+      "layoutVersion": "7inch-expression-review-r10",
+      "artworkVersion": "13.2",
+      "requestedScale": 1.6,
+      "effectiveScale": 1.6,
+      "width": 800,
+      "height": 480,
+      "padding": 12,
+      "unitPixels": 1.0971428571428572,
+      "viewBox": "187.5 131.25 625 437.5"
+    }
+  },
+  "singing_pipeline": {
+    "analyzer": "1.0.0",
+    "planner": "1.2.0",
+    "renderer": "0.6.0",
+    "summaries": {
+      "joyful": {
+        "events": 65,
+        "notes": 4,
+        "mouthChanges": {
+          "closed": 5,
+          "bridge": 4,
+          "teeth": 11,
+          "full": 18,
+          "open": 19,
+          "round": 8
+        },
+        "method": "whole-mix amplitude hysteresis and sustained-rise events; no phoneme, vocal or emotion detection"
+      },
+      "gentle": {
+        "events": 65,
+        "notes": 3,
+        "mouthChanges": {
+          "closed": 5,
+          "bridge": 4,
+          "teeth": 11,
+          "full": 18,
+          "open": 19,
+          "round": 8
+        },
+        "method": "whole-mix amplitude hysteresis and sustained-rise events; no phoneme, vocal or emotion detection"
+      }
+    }
+  },
+  "checks": {
+    "audio_play_calls": 0,
+    "private_face_sha256_after": "8c3ef98ba0e0645213c95295a24d7353fc2865b5ad9bc85390360c4ec9b78c82"
+  }
+}
