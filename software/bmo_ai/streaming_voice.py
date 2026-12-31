@@ -18,6 +18,7 @@ import time
 
 from . import audio
 from .conversation import TurnCancelled
+from .fish_tts import FISH_DATA_PLACEHOLDER, FISH_RIFF_PLACEHOLDER, _fish_pcm_offset
 from .integration_face import LADDER, bridge
 from .safe_playback import _reduce_chunk
 
@@ -42,12 +43,13 @@ class PCMParser:
         self.total += len(block)
         self.buffer.extend(block)
         if self.riff_size is None:
-            if len(self.buffer) < 12:
+            fish_offset = _fish_pcm_offset(self.buffer)
+            if fish_offset is None:
                 return
             if self.buffer[:4] != b'RIFF' or self.buffer[8:12] != b'WAVE':
                 raise _invalid()
-            self.riff_size = struct.unpack_from('<I', self.buffer, 4)[0]
-            if self.riff_size not in (0xffffffff, 4294967076) and not 36 <= self.riff_size <= audio.MAX_AUDIO_BYTES-8:
+            self.riff_size = FISH_RIFF_PLACEHOLDER if fish_offset else struct.unpack_from('<I', self.buffer, 4)[0]
+            if self.riff_size not in (0xffffffff, FISH_RIFF_PLACEHOLDER) and not 36 <= self.riff_size <= audio.MAX_AUDIO_BYTES-8:
                 raise _invalid()
             del self.buffer[:12]
             self.offset = 12
@@ -56,13 +58,15 @@ class PCMParser:
                 return
             tag, size = struct.unpack_from('<4sI', self.buffer)
             if tag == b'data':
-                if self.format is None or (size not in (0xffffffff, 4294967040)
+                if (size == FISH_DATA_PLACEHOLDER) != (self.riff_size == FISH_RIFF_PLACEHOLDER):
+                    raise _invalid()
+                if self.format is None or (size not in (0xffffffff, FISH_DATA_PLACEHOLDER)
                         and not 0 < size <= audio.MAX_AUDIO_BYTES):
                     raise _invalid()
-                self.data_size = None if size in (0xffffffff, 4294967040) else size
+                self.data_size = None if size in (0xffffffff, FISH_DATA_PLACEHOLDER) else size
                 if self.data_size is not None:
                     if (size % self.format[3] or size/(self.format[1]*self.format[3])>180
-                            or self.riff_size not in (0xffffffff,4294967076)
+                            or self.riff_size not in (0xffffffff,FISH_RIFF_PLACEHOLDER)
                             and self.offset+8+size+size%2>self.riff_size+8):
                         raise _invalid()
                 del self.buffer[:8]
@@ -129,7 +133,7 @@ class PCMParser:
                 or self.data_size is not None and self.received != self.data_size
                 or len(self.buffer) != (self.received % 2 if self.data_size is None else 0)
                 or self.data_size is not None and not self.pad_done
-                or self.riff_size not in (0xffffffff,4294967076) and self.riff_size != self.total-8):
+                or self.riff_size not in (0xffffffff,FISH_RIFF_PLACEHOLDER) and self.riff_size != self.total-8):
             raise _invalid()
 
 
@@ -162,6 +166,7 @@ class StreamingPCMPlayer:
         self.thread = None
         self.cues = []
         self._mouth = None
+        self._cue_source = None
         self._closed = False
         self._input_finished = False
         self._deadline = None
@@ -217,7 +222,19 @@ class StreamingPCMPlayer:
         self.parser.feed(block)
         self._check()
 
+    def _render_pcm(self, raw, width, baked=1.):
+        # Sample once per block. Preserve low-level speech for analysis before
+        # speaker attenuation and quantization. Never restore muted samples.
+        level = self.level
+        output = _reduce_chunk(raw, width, level / baked)
+        reference = None
+        if width == 2 and 0 < level < .25:
+            reference = raw if baked == .25 else _reduce_chunk(raw, width, .25 / baked)
+        return output, reference
+
     def _mouth_cues(self, block, offset):
+        if self._cue_source is not None:
+            block, self._cue_source = self._cue_source, None
         if self._mouth is None:
             self._mouth = _StreamingMouth(self.format,block)
         return self._mouth.feed(block,offset)
@@ -228,10 +245,14 @@ class StreamingPCMPlayer:
             self._check()
             channels, rate, width, align = self.format
             formats = {1:'U8',2:'S16_LE',3:'S24_3LE',4:'S32_LE'}
-            initial = _reduce_chunk(initial,width,self.level)
-            leading = (_reduce_chunk(self.leading,width,self.level/self.prefix_baked_gain)
-                       if self.leading else b'')
-            self.cues = self._mouth_cues(leading or initial,0.)
+            initial = self._render_pcm(initial, width)
+            if self.leading:
+                block, self._cue_source = self._render_pcm(self.leading, width, self.prefix_baked_gain)
+                next_initial = initial
+            else:
+                block, self._cue_source = initial
+                next_initial = None
+            self.cues = self._mouth_cues(block, 0.)
             self.prepare(list(self.cues))
             self._check()
             command = ['aplay','-q',*audio._device_args(self.device),'-t','raw',
@@ -241,17 +262,13 @@ class StreamingPCMPlayer:
             descriptor = process.stdin.fileno()
             os.set_blocking(descriptor,False)
             offset, clock_start = 0., None
-            block = leading or initial
-            next_initial = initial if leading else None
-            prefix_block = bool(leading)
+            prefix_block = bool(self.leading)
             answer_reported = False
             deadline = self._deadline = self.clock()+190.
             while True:
                 self._check()
                 if self.clock() >= deadline:
                     raise audio.AudioPlaybackError('The speech player timed out.', 'audio_timeout')
-                if block is None:
-                    break
                 # Keep each block on the same start clock. A producer stall
                 # leaves the preceding closed-mouth tail in place; new cues
                 # resume at the later delivery position, never reset the turn.
@@ -293,7 +310,8 @@ class StreamingPCMPlayer:
                         self.started_callback()
                 offset += len(block)/(rate*align)
                 if next_initial is not None:
-                    block, next_initial, prefix_block = next_initial, None, False
+                    block, self._cue_source = next_initial
+                    next_initial, prefix_block = None, False
                     continue
                 while True:
                     self._check()
@@ -303,7 +321,9 @@ class StreamingPCMPlayer:
                     except Empty:
                         if process.poll() is not None:
                             raise audio.AudioPlaybackError('The speech player stopped early.', 'device_unavailable')
-                block = None if value is None else _reduce_chunk(value,width,self.level)
+                if value is None:
+                    break
+                block, self._cue_source = self._render_pcm(value, width)
             process.stdin.close()
             process.stdin = None
             while process.poll() is None:

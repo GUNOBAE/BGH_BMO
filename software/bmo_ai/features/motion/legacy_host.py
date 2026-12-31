@@ -65,8 +65,8 @@ def validate_legacy_install(firmware_root, reviewed_sha, mount=MOUNT):
     template = (root / "code.py").read_bytes()
     # The daily receipt pins exact enabled bytes. A separately reviewed v2
     # receipt may select the recovery candidate; v1 bytes and receipts stay valid.
-    expected_digest = hashlib.sha256(template.replace(
-        b"REMOTE_ENABLED = False", b"REMOTE_ENABLED = True", 1)).hexdigest()
+    expected = template.replace(b"REMOTE_ENABLED = False", b"REMOTE_ENABLED = True", 1)
+    expected_digest = hashlib.sha256(expected).hexdigest()
     if expected_digest != reviewed_sha and root.name == "bmo_arm_legacy_bridge_v1":
         for name in ("bmo_arm_legacy_bridge_v2", "bmo_arm_legacy_bridge_v3", "bmo_arm_legacy_bridge_v4"):
             candidate = root.with_name(name)
@@ -77,14 +77,22 @@ def validate_legacy_install(firmware_root, reviewed_sha, mount=MOUNT):
                     return validate_legacy_install(candidate, reviewed_sha, mount=mount)
     if template.count(b"\nREMOTE_ENABLED = False\n") != 1:
         raise LegacyArmError("invalid_reviewed_template")
-    expected = template.replace(b"REMOTE_ENABLED = False", b"REMOTE_ENABLED = True", 1)
-    if (hashlib.sha256(expected).hexdigest() != reviewed_sha
+    if root.name == 'bmo_arm_legacy_bridge_v4':
+        # Share the exact sensor, bridge and two reviewed boot variants with
+        # IMU intake. That path permits disabled telemetry-only firmware too,
+        # so arm admission additionally requires the reviewed enabled digest.
+        from .imu_transport import IMUTransportError, validate_imu_install
+        try:
+            binding = validate_imu_install(root, mount=mount)
+        except IMUTransportError:
+            raise LegacyArmError("bridge_sha_or_dependency_mismatch") from None
+        if expected_digest != reviewed_sha or binding["firmware_sha256"] != reviewed_sha:
+            raise LegacyArmError("bridge_sha_or_dependency_mismatch")
+        return reviewed_sha
+    if (expected_digest != reviewed_sha
             or expected != (Path(mount) / "code.py").read_bytes()
             or (root / "bmo_arm_bridge.py").read_bytes() != (Path(mount) / "bmo_arm_bridge.py").read_bytes()):
         raise LegacyArmError("bridge_sha_or_dependency_mismatch")
-    if root.name == 'bmo_arm_legacy_bridge_v4':
-        if (root/'bmo_imu.py').read_bytes() != (Path(mount)/'bmo_imu.py').read_bytes():
-            raise LegacyArmError('bridge_sha_or_dependency_mismatch')
     boot = (Path(mount) / "boot.py").read_text(encoding="utf-8")
     if "usb_cdc.enable(console=True, data=True)" not in boot:
         raise LegacyArmError("dedicated_data_disabled")

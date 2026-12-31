@@ -33,7 +33,7 @@ function clearCaption(){const current=window.BMOIntegration?.state;suppressedCap
 function control(action,value=null){
  if(nativeOwnsInput()&&['gamepad','game_key','game_ready','game_event','input'].includes(action))
   return Promise.resolve({status:'rejected',code:'native_input_owned'});
- if(['ptt','question','cancel','stop','reset','repeat'].includes(action))clearCaption();
+ if(['ptt','question','typed_question','cancel','stop','reset','repeat'].includes(action))clearCaption();
  if(['cancel','stop','reset'].includes(action)||action==='preview'&&value===false)stopPreview(true);
  if(action==='subtitles'&&['off','en','ko'].includes(value)){
   const serial=++subtitleRequest;subtitlePending={mode:value,serial};hideCaption();
@@ -206,6 +206,10 @@ function render(next){state=next;window.BMODesktop.state=next;
  const chime=next.startup_chime_status||next.character_life?.startup_chime_status||'NOT_ATTEMPTED';
  $('chime-readiness').textContent='시작 효과음: '+chime;
  $('presence-controls').hidden=!next.character_life?.enabled;
+ $('lab-compose').hidden=!next.character_life?.enabled;
+ if(next.character_life?.enabled){
+  for(const id of ['master-volume','music-volume'])if($(id).step!=='0.01')$(id).step='0.01';
+ }
  if(next.character_life?.enabled)$('presence-mode').value=next.character_life.presence.mode;
  renderPresenceTest(next);
  $('greeting-retry').disabled=next.phase!=='ready'||next.code==='greeting_completed';}
@@ -234,7 +238,7 @@ function presenceTestMessage(code){
 }
 async function modes(){if(!canTalk())return;const r=await fetch('/api/features',{cache:'no-store'});if(!r.ok)return;const next=await r.json();currentMode=next.mode;
  window.BMODesktop.features=next;
- featureState=next;syncNativeGame(next);renderFeatures(next);
+ featureState=next;syncNativeGame(next);renderFeatures(next);typedQuestion.observe(next);
  syncGamepad(next);
  pttEnabled=next.ptt?.enabled===true&&next.capabilities?.conversation_ptt_microphone!=='denied';
  // Bind completion to THIS admitted command, rather than a stale snapshot's
@@ -1215,6 +1219,68 @@ $('system-dialog').addEventListener('close',()=>{$('turn-diagnostics').textConte
 $('wake-off').onclick=()=>desktop('wake_off').catch(()=>error('호출어 종료 상태를 확인해 주세요.'));
 $('wake-on').onclick=()=>{if($('wake-on').disabled)return;control('wake',true).catch(()=>error('현재 실행에 준비한 호출어 모델을 확인해 주세요. GP8은 계속 사용할 수 있어요.'));};
 $('games').onclick=()=>{intent('open_game_menu').catch(()=>error('게임 목록을 열지 못했어요.'));$('menu').close();};$('greeting-retry').onclick=()=>desktop('retry_greeting').catch(()=>error('인사 캐시를 확인해 주세요.'));
+// Keep these IDs stable so earlier Pi adapters detect the built-in form.
+const typedQuestion=(()=>{
+ const panel=$('conversation-dialog'), field=$('lab-question'), send=$('lab-send'), hint=$('lab-hint');
+ let pending=null, composing=false;
+ function update(message=''){
+  send.disabled=!!pending||!field.value.trim()||composing;
+  field.readOnly=!!pending;
+  hint.toggleAttribute('data-error',!!message);
+  hint.textContent=message||(pending?'질문을 전달하고 있어요…':
+    'Enter 전송 · Shift+Enter 줄바꿈 · 음성으로 답해요  '+field.value.length+'/512');
+ }
+ function clear(){
+  clearTimeout(pending?.timer);
+  pending=null;
+ }
+ function failed(turn){
+  if(pending!==turn)return;
+  clear();
+  update('전송 결과를 확인하지 못했어요. 답변과 준비 상태를 먼저 확인해 주세요.');
+ }
+ function observe(next){
+  const turn=pending;
+  if(!turn?.id||!panel.open)return;
+  const receipt=next?.requests?.find(item=>item.request_id===turn.id);
+  if(!receipt||receipt.status==='accepted')return;
+  if(!['running','succeeded','simulated'].includes(receipt.status))return failed(turn);
+  field.value='';
+  closeToFace();
+ }
+ async function submit(){
+  const value=field.value.trim();
+  if(pending||composing||!panel.open||$('lab-compose').hidden||!value)return;
+  if(!canTalk()||featureState?.mode!=='conversation'||featureState.conversation_busy){
+   update('대화가 끝난 뒤 다시 보내 주세요.');return;
+  }
+  const turn=pending={};
+  update();
+  // A missing response can still mean a billable turn. Never retry automatically.
+  turn.timer=setTimeout(()=>failed(turn),6000);
+  try{
+   const reply=await control('typed_question',value);
+   if(pending!==turn)return;
+   if(!reply.request_id||!['accepted','running'].includes(reply.status))return failed(turn);
+   turn.id=reply.request_id;
+   observe(featureState);
+  }catch{failed(turn);}
+ }
+ panel.addEventListener('close',()=>{clear();composing=false;field.value='';update();});
+ field.addEventListener('compositionstart',()=>{composing=true;update();});
+ field.addEventListener('compositionend',()=>{composing=false;update();});
+ field.addEventListener('input',()=>update());
+ field.addEventListener('keyup',event=>event.stopPropagation());
+ field.addEventListener('keydown',event=>{
+  event.stopPropagation();
+  if(composing||event.isComposing||event.keyCode===229)return;
+  if(event.key==='Escape'){event.preventDefault();closeToFace();}
+  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();if(!event.repeat)submit();}
+ });
+ send.addEventListener('click',submit);
+ update();
+ return {observe};
+})();
 function openPanel(id,remember=true){hideFaceVolume();cancelPTT();window.BMOPlayableGames?.suspend('menu');const current=document.querySelector('dialog[open]');if(remember)panelParents.set(id,current?.id||'menu');for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();$(id).showModal();syncUiActivity();if(featureState)renderFeatures(featureState);}
 for(const dialog of document.querySelectorAll('dialog:not(#menu)')){
  const footer=document.createElement('div');footer.className='panel-navigation';

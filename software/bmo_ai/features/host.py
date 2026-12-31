@@ -52,6 +52,9 @@ class HostControl:
         elif self.action == 'game_event':
             from .games.packaged import validate_game_event
             valid = validate_game_event(self.value)
+        elif self.action == "typed_question":
+            valid = (type(self.value) is str and 0 < len(self.value) <= 512 and bool(self.value.strip())
+                     and all(ch.isprintable() or ch in "\r\n\t\u200d" for ch in self.value))
         elif self.action == "question":
             valid = type(self.value) is str and 0 < len(self.value) <= 512
         elif self.action == "emotion":
@@ -142,6 +145,8 @@ class HostControl:
             raise FeatureError("invalid_control")
 
     def public(self):
+        if self.action == "typed_question":
+            return {"action": self.action}
         return {"action": self.action, "value": self.value}
 
 
@@ -1628,7 +1633,14 @@ class FeatureHost(ProductVideoFlow):
                 (isinstance(intent, HostControl) and intent.action == "ptt")):
             raise FeatureError("invalid_request")
         request = "web_" + uuid5(self._namespace, nonce).hex
-        fingerprint = json.dumps(intent.public(), sort_keys=True)
+        if isinstance(intent, HostControl) and intent.action == 'typed_question':
+            if not self.character_life:
+                raise FeatureError('invalid_control')
+            # Idempotent admission needs to compare retries, never retain the question.
+            fingerprint = 'typed:' + hashlib.blake2s(
+                intent.value.strip().encode('utf-8'), key=self._namespace.bytes).hexdigest()
+        else:
+            fingerprint = json.dumps(intent.public(), sort_keys=True)
         with self._records_lock:
             if isinstance(intent, HostControl) and intent.action in ('gamepad', 'game_key'):
                 if self.native_game_foreground:
@@ -1721,8 +1733,16 @@ class FeatureHost(ProductVideoFlow):
                     return result
                 finally:
                     self._media_command_source = previous_source
-            elif action == "question":
-                if not self.start_question(value):
+            elif action in ("question", "typed_question"):
+                if action == "typed_question":
+                    if not self.character_life or self.modes.mode != "conversation":
+                        raise FeatureError("invalid_control")
+                    with self._records_lock:
+                        received = self._records.get(request, {}).get("received_at")
+                    started = self._begin_conversation(typed=value.strip(), received_at=received)
+                else:
+                    started = self.start_question(value)
+                if not started:
                     raise FeatureError("conversation_busy")
                 self._voice_control_request = request
                 return self._remember(HostResult(request, "running", "question_started"))
@@ -2164,7 +2184,7 @@ class FeatureHost(ProductVideoFlow):
         self._pending_confirmation = None
         return None
 
-    def _begin_conversation(self, *, message=None, input_provider=None):
+    def _begin_conversation(self, *, message=None, input_provider=None, typed=None, received_at=None):
         self.imu_reactions.interrupt('new_question')
         if self._closed or self._photo_job is not None or self.session.busy or self._ptt_cleanup_fault or self.video.snapshot()["recording"]:
             return False
@@ -2209,8 +2229,14 @@ class FeatureHost(ProductVideoFlow):
         self._turn_generations[turn_id] = self.modes.generation
         self.motion.set_context(self.session.session_id, turn_id, self.modes.generation)
         try:
-            started = (self.session.start_with_input(input_provider) if input_provider is not None
-                       else self.session.start(message))
+            if typed is not None:
+                if received_at is not None:
+                    self.turn_diagnostics.mark_input(received_at)
+                started = self.session.start_typed(typed)
+            elif input_provider is not None:
+                started = self.session.start_with_input(input_provider)
+            else:
+                started = self.session.start(message)
         except BaseException:
             self.audio.release(self._voice_lease)
             self._voice_lease = self._ptt_lease = None

@@ -410,6 +410,21 @@ class StreamingVoiceTests(unittest.TestCase):
         self.assertEqual(session.snapshot()['cues'],[])
         self.assertEqual(session.snapshot()['caption']['text'],'')
 
+    def test_low_level_cues_use_speech_before_quantization_without_raising_output(self):
+        raw = fixture(.55)
+        for level in (.00025, 0.):
+            with self.subTest(level=level):
+                player = self.stream(device=None, level=level, check=self.check, env={},
+                    prepare=lambda _: None, started=lambda: None, progress=lambda _: None)
+                try:
+                    player.feed(raw)
+                    player.finish()
+                    self.assertEqual(self.capture.read_bytes(),
+                                     struct.pack('<h', round(12000 * level)) * 8800)
+                    self.assertEqual(any(c['mouth'] != 'closed' for c in player.cues), level > 0)
+                finally:
+                    player.close()
+
     def test_short_response_under_prefill_and_muted_output(self):
         voice=self.voice();voice.volume.set(muted=True)
         with patch.object(fish_tts,'urlopen',return_value=self.response(fixture(.05))):voice.speak('Short.')

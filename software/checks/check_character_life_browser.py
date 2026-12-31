@@ -203,6 +203,37 @@ def run(profile="ci-synthetic", chromium="/usr/bin/chromium"):
                     assert diagnosis["timings"]["tts_to_first_byte_ms"]["status"] == "UNMEASURED"
                     assert fixture.features()["test_fixture"]["max_mics"] == 1
                     checks.append("PTT preserves prior emotion while listening; synthetic host/PCM timings are distinct from unmeasured Fish/acoustics")
+                    # Run after the microphone turns so errors cannot be masked by
+                    # a fresh session, or by a previous question's receipt.
+                    page.wait_for_function("()=>BMODesktop.state?.phase==='ready'&&!BMODesktop.features?.conversation_busy")
+                    typed_baseline = fixture.features()['test_fixture']
+                    field = page.locator('#lab-question')
+                    send = page.locator('#lab-send')
+                    panel = page.locator('#conversation-dialog')
+                    page.locator('#face').focus()
+                    page.keyboard.press('Escape')
+                    page.locator('#conversation-menu').click()
+                    field.fill('Do not send')
+                    field.press('Escape')
+                    panel.wait_for(state='hidden')
+                    page.keyboard.press('Escape')
+                    page.locator('#conversation-menu').click()
+                    assert field.input_value() == ''
+                    prompt = '한국어 입력 테스트 ' + '가' * 444 + ' 마지막 조건까지'
+                    field.fill(prompt)
+                    field.dispatch_event('keydown', dict(key='Enter', isComposing=True, bubbles=True))
+                    assert panel.is_visible() and send.is_enabled()
+                    send.evaluate("el => el.addEventListener('click',()=>queueMicrotask(()=>el.click()),{once:true})")
+                    send.click()
+                    panel.wait_for(state='hidden')
+                    finished = wait(lambda s: s['test_fixture']['brain'] > typed_baseline['brain'] and not s['conversation_busy'])
+                    after = finished['test_fixture']
+                    assert after['brain'] == typed_baseline['brain'] + 1
+                    assert (after['mic_sources'], after['stt']) == (typed_baseline['mic_sources'], typed_baseline['stt'])
+                    assert finished['character_life']['expression_trace']['input_kind'] == 'text'
+                    assert finished['turn_diagnostics']['terminal'] == 'ok'
+                    assert '한국어 입력 테스트' not in json.dumps(finished, ensure_ascii=False)
+                    checks.append('typed follow-up uses a single text turn without capture, STT or public input text')
                     assert page.evaluate("()=>window.__audioCalls") == 0
                     code, counts, error = fixture.finish()
                     assert code == 0 and counts["forbidden"] == 0, error

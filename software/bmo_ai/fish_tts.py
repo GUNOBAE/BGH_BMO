@@ -35,6 +35,8 @@ class _NoFreeRedirect(HTTPRedirectHandler):
 # The Fish WAV transport may use placeholder sizes instead of actual bytes.
 FISH_RIFF_PLACEHOLDER = 4294967076
 FISH_DATA_PLACEHOLDER = 4294967040
+# The unsigned RIFF size counts everything after its first eight bytes.
+_MAX_FISH_HEADER = 8 + 0xFFFFFFFF - FISH_DATA_PLACEHOLDER
 
 
 class _ResponseCancellation:
@@ -80,32 +82,59 @@ class _ResponseCancellation:
             self.thread.join(timeout=.1)
 
 
+def _fish_pcm_offset(header):
+    """Return Fish's PCM offset, zero for other WAVs or None for a split header.
+
+    New responses include one opaque, word-padded fshw chunk. Their RIFF
+    placeholder grows by exactly that chunk's size. Some existing adapters
+    restore the original RIFF marker before passing on the same extended WAV.
+    Both forms must have the exact data marker at the computed boundary.
+    """
+    if len(header) < 12:
+        return None
+    if header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+        return 0
+    riff_size = struct.unpack_from("<I", header, 4)[0]
+    if riff_size <= audio.MAX_AUDIO_BYTES - 8 or riff_size == 0xFFFFFFFF:
+        return 0
+    error = "Fish WAV has an invalid streaming header."
+    declared = 8 + riff_size - FISH_DATA_PLACEHOLDER
+    if riff_size != FISH_RIFF_PLACEHOLDER and (declared <= 52 or declared % 2):
+        raise audio.AudioValidationError(error, "invalid_wav")
+    if len(header) < 44:
+        return None
+    if header[12:20] != b"fmt \x10\0\0\0":
+        raise audio.AudioValidationError(error, "invalid_wav")
+    offset = 44
+    if header[36:40] == b"fshw":
+        length = struct.unpack_from("<I", header, 40)[0]
+        offset = 52 + length + length % 2
+        if not length or offset > _MAX_FISH_HEADER:
+            raise audio.AudioValidationError(error, "invalid_wav")
+    if riff_size != FISH_RIFF_PLACEHOLDER and declared != offset:
+        raise audio.AudioValidationError(error, "invalid_wav")
+    if len(header) < offset:
+        return None
+    if struct.unpack_from("<4sI", header, offset - 8) != (b"data", FISH_DATA_PLACEHOLDER):
+        raise audio.AudioValidationError(error, "invalid_wav")
+    return offset
+
+
 def _normalize_fish_wav(path):
-    """Patch Fish's documented placeholder chunk sizes, then validate strictly."""
+    """Replace only verified Fish size markers before full PCM validation."""
     length = path.stat().st_size
     if not 44 <= length <= audio.MAX_AUDIO_BYTES:
         return
     with path.open("r+b") as handle:
-        header = handle.read(12)
-        if header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+        offset = _fish_pcm_offset(handle.read(_MAX_FISH_HEADER))
+        if offset == 0:
             return
-        if struct.unpack_from("<I", header, 4)[0] != FISH_RIFF_PLACEHOLDER:
-            return
-        pos = 12
-        while pos + 8 <= length:
-            handle.seek(pos)
-            tag, count = struct.unpack("<4sI", handle.read(8))
-            start = pos + 8
-            if tag == b"data":
-                if count != FISH_DATA_PLACEHOLDER or start >= length:
-                    raise audio.AudioValidationError("Fish WAV has an invalid data header.", "invalid_wav")
-                handle.seek(4)
-                handle.write(struct.pack("<I", length - 8))
-                handle.seek(pos + 4)
-                handle.write(struct.pack("<I", length - start))
-                return
-            pos = start + count + (count % 2)
-    raise audio.AudioValidationError("Fish WAV has an invalid streaming header.", "invalid_wav")
+        if offset is None or offset >= length:
+            raise audio.AudioValidationError("Incomplete Fish WAV stream.", "invalid_wav")
+        handle.seek(4)
+        handle.write(struct.pack("<I", length - 8))
+        handle.seek(offset - 4)
+        handle.write(struct.pack("<I", length - offset))
 
 
 def _error_for_http_status(status: int) -> audio.AudioSynthesisError:

@@ -14,7 +14,9 @@ MPU6050 읽기만 추가한다. 이 배선은 과거 기록 기준이며 현재 
 
 - 하드웨어 I2C 라이브러리의 동기 전송이 멈출 수 있다는 문제를 피하기 위해
   두 open-drain GPIO의 유한 단계로 I2C를 진행한다. HID와 B1 팔 처리를 먼저 하고
-  한 poll에 최대192단계/monotonic-ns 기준1ms 작업 기회만 쓴다. 센서 응답을
+  한 poll에 최대 192단계를 실행하며 1ms 뒤에는 다음 단계를 시작하지 않는다.
+  클럭을 읽는 동안 반주기가 지나도 매 반주기마다 제어권을 반환한다. 진행 중인
+  단계가 끝나는 시점까지는 1ms를 소폭 초과할 수 있다. 센서 응답을
   기다리는 동안 sleep·무한 busy wait·별도 serial owner를 만들지 않는다.
 - 클럭 stretch는250µs, 한 전송은 대기 구간 포함500ms로 제한한다. 오류 시
   센서 버스만 release하고1초 후 재검출/초기화한다. RP2040 reset·팔 Prepare·
@@ -58,7 +60,7 @@ PREPARE 계약은 유지되며 IMU 실패가 bridge fault를 만들지 않는다
 - `bmo_arm_bridge.py`:
   `3ba074229b36d43bf499e6e4cb2723e9f9c672ecb933b9769cde7250f43747db`
 - `bmo_imu.py`:
-  `f49fe1672375bbac38fa2f3fc4ae54a87740f6314eae0638a374dabeb32fcc0d`
+  `18ab5dae04a2cd8497967753c6f7fc0df14136999e8e2e4a81fb9677dcebd945`
 
 저장소의 `boot.py`와`original_code.py`는 기존 v3와 같다. 설치 도구와 실제 IMU
 backend는 다음 **두 정확한 boot 변형만** 지원하며 현재 설치된 바이트를 보존한다.

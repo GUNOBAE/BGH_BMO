@@ -235,6 +235,7 @@ class IntegrationSession:
         self._active_caption_asset = None
         self._pending_subtitle_mode = None
         self._turn_input = None
+        self._input_kind = "text"
         self._emotion_generation = 0
         self._turn_mode = emotion_mode
         self._turn_emotion_generation = 0
@@ -272,7 +273,7 @@ class IntegrationSession:
         if self._one_turn_diagnostic is not None:
             trace = dict(self._data.get('expression_trace') or {})
             trace.update(character_life_enabled=self.character_life, emotion_mode=self._data['emotion_mode'],
-                input_kind='voice' if self._turn_input is not None else 'text')
+                input_kind=self._input_kind)
             if 'emission_status' not in trace:
                 trace['emission_status'] = self._data['playback']
             self._one_turn_diagnostic.record_trace(self._data['turn_id'], trace)
@@ -504,7 +505,7 @@ class IntegrationSession:
                             'future_request', 'capability_question', 'negated_request', 'confirmation_missing'}
                         reason = resolution.get('degradation_reason')
                         trace.update(turn_id=self._data['turn_id'], character_life_enabled=self.character_life,
-                            emotion_mode=mode, input_kind='voice' if self._turn_input is not None else 'text',
+                            emotion_mode=mode, input_kind=self._input_kind,
                             degradation_reason=reason if reason in reasons else 'unknown',
                             manual_override=mode != 'auto',
                             request_validation=resolution.get('request_validation') if resolution.get('request_validation') in reasons|{'legacy','validated'} else 'unknown',
@@ -709,6 +710,17 @@ class IntegrationSession:
     def start(self, message="A synthetic question"):
         return self._start_turn(message=message)
 
+    def start_typed(self, message):
+        """Bypass live voice.listen for exactly one turn, keeping normal cancellation and speech."""
+        if type(message) is not str or not message.strip() or len(message) > 512:
+            return False
+
+        def typed(check):
+            check()
+            return message.strip()
+
+        return self._start_turn(input_provider=typed, typed=True)
+
     def start_with_input(self, provider):
         """One request-local input provider in the SAME worker, brain and voice.
 
@@ -726,7 +738,7 @@ class IntegrationSession:
             return False
         return self._start_turn(repeat=True)
 
-    def _start_turn(self, *, message=None, repeat=False, input_provider=None, feedback=None, feedback_event=None,
+    def _start_turn(self, *, message=None, repeat=False, input_provider=None, typed=False, feedback=None, feedback_event=None,
                     feedback_candidate=None):
         if self._closed or self.worker.busy:
             return False
@@ -738,6 +750,7 @@ class IntegrationSession:
         self._active_captions = {}
         self._active_caption_asset = None
         self._turn_input = input_provider
+        self._input_kind = "voice" if input_provider is not None and not typed else "text"
         with self._lock:
             self._invalidate_expression()
             self._turn_mode = self._data["emotion_mode"]

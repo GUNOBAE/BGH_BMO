@@ -149,6 +149,34 @@ class VoiceBoundaryTests(unittest.TestCase):
         self.assertEqual(result.pcm[:10*1280],bytes(10*1280))
         self.assertEqual(len(result.pcm),(10+2+9+4+23)*1280)
 
+    def test_short_initial_word_trim_uses_silence_budget_without_changing_admission(self):
+        class Evidence:
+            def classify(self, pcm):
+                voiced = any(pcm)
+                return VoicingEvidence(voiced, 2, 2 if voiced else 0, .04 if voiced else 0.)
+            def snapshot(self):
+                return {"backend": "SYNTHETIC_TEST_BOUNDARY"}
+            def close(self):
+                pass
+
+        # Each frame is 40 ms. The first word cannot qualify on its own.
+        # Its samples have left the 600 ms entry window when speech qualifies.
+        first = struct.pack("<h", 8000) * (4 * 640)
+        next_word = struct.pack("<h", 10000) * (8 * 640)
+        with patch("bmo_ai.features.input.ambient_vad.WebRtcVoiceEvidence", Evidence):
+            for timeout, gap, keep, tail in ((.9, 10, True, 23), (.9, 22, True, 23),
+                                             (.9, 23, False, 23), (.6, 14, True, 15),
+                                             (.6, 15, False, 15)):
+                with self.subTest(timeout=timeout, gap=gap):
+                    prefix = first + bytes(gap * 1280)
+                    pcm = bytes(20 * 1280) + prefix + next_word + bytes(24 * 1280)
+                    result = replay_pcm(pcm, vad_mode="webrtc", silence_timeout=timeout)
+                    self.assertEqual((result["capture_status"], result["capture_code"]), ("ready", "silence"))
+                    expected = bytes(10 * 1280) + (prefix if keep else b"") + next_word + bytes(tail * 1280)
+                    self.assertEqual(result["retained_pcm_sha256"], sha256(expected).hexdigest())
+                    self.assertEqual(result["speech_marker_ms"], (20 + 4 + gap + 1) * 40)
+                    self.assertEqual(result["consumed_source_frames"], 20 + 4 + gap + 8 + tail)
+
     def test_invalid_mode_does_not_create_a_source(self):
         factory=Mock()
         with self.assertRaises(MicError): PttRecorder(AudioFocus(),factory,vad_mode="automatic")
@@ -197,6 +225,16 @@ class RealLocalVadReferenceTests(unittest.TestCase):
         self.assertEqual(result["capture_code"],"silence")
         self.assertGreaterEqual(result["retained_bytes"],len(both)*2)
         self.assertEqual(result["retained_pcm_sha256"],sha256(pcm[:result["retained_bytes"]]).hexdigest())
+
+    def test_short_reference_fragment_survives_560ms_hesitation_before_entry(self):
+        reference_pcm = load_public_reference_pcm16k()
+        fragment = reference_pcm[6 * 1280:10 * 1280]
+        pcm = bytes(20 * 1280) + fragment + bytes(14 * 1280) + reference_pcm + bytes(48000)
+        result = replay_pcm(pcm, vad_mode="webrtc")
+        self.assertEqual((result["capture_status"], result["capture_code"]), ("ready", "silence"))
+        # Discard only older silence. Keep the 400 ms lead-in and the full fragment.
+        expected = pcm[10 * 1280:result["consumed_source_frames"] * 1280]
+        self.assertEqual(result["retained_pcm_sha256"], sha256(expected).hexdigest())
 
     def test_long_quiet_reference_with_mid_question_hesitation_preserves_full_input(self):
         phrase = reference(.004)

@@ -243,6 +243,35 @@ class IMUTransportTests(unittest.TestCase):
                     with self.assertRaisesRegex(IMUTransportError,'imu_firmware_unverified'):
                         validate_imu_install(root,mount=target)
 
+    def test_v4_arm_admission_checks_exact_boot_sensor_and_enabled_code(self):
+        from bmo_ai.features.motion.legacy_host import validate_legacy_install
+        root = Path(__file__).resolve().parents[2]/'firmware/staging/bmo_arm_legacy_bridge_v4'
+        legacy = root.with_name('bmo_arm_legacy_bridge_v1')
+        enabled = (root/'code.py').read_bytes().replace(
+            b'REMOTE_ENABLED = False', b'REMOTE_ENABLED = True', 1)
+        reviewed = hashlib.sha256(enabled).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            for name in ('bmo_arm_bridge.py', 'bmo_imu.py'):
+                (target/name).write_bytes((root/name).read_bytes())
+            (target/'code.py').write_bytes(enabled)
+            for variant in (root, root.with_name('bmo_arm_supervised_v1')):
+                boot = (variant/'boot.py').read_bytes()
+                (target/'boot.py').write_bytes(boot)
+                self.assertEqual(validate_legacy_install(legacy, reviewed, mount=target), reviewed)
+                (target/'boot.py').write_bytes(boot + b'\n# unreviewed\n')
+                with self.assertRaisesRegex(LegacyArmError, 'bridge_sha_or_dependency_mismatch'):
+                    validate_legacy_install(legacy, reviewed, mount=target)
+            (target/'boot.py').write_bytes(boot)
+            (target/'code.py').write_bytes((root/'code.py').read_bytes())
+            with self.assertRaises(LegacyArmError):
+                validate_legacy_install(legacy, reviewed, mount=target)
+            (target/'code.py').write_bytes(enabled)
+            (target/'bmo_imu.py').unlink()
+            (target/'bmo_imu.py').symlink_to(root/'bmo_imu.py')
+            with self.assertRaises(LegacyArmError):
+                validate_legacy_install(legacy, reviewed, mount=target)
+
     def test_v4_daily_receipt_pins_sensor_dependency_and_detects_change(self):
         from bmo_ai.features.motion.daily_usage import ArmUsageStore,DailyArmController,CHECKS,DEVICE
         root=Path(__file__).resolve().parents[2]/'firmware/staging/bmo_arm_legacy_bridge_v4'

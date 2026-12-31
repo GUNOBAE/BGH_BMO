@@ -84,3 +84,20 @@ body[data-music-screen="true"] #notice:not([data-music-error="true"]){display:no
 [data-bmo-adjusting="true"]{outline:4px dashed #ffdb72!important;background:#397265!important}
 
 .song-mood{display:block;margin:8px 0;font-size:17px}.song-mood select{min-height:40px;font-size:17px}#music-mood-control select{min-height:36px;font-size:15px}#music-mood-control{display:flex;align-items:center;gap:5px}
+
+/* Character Life text entry shares the existing conversation panel. */
+#conversation-dialog:has(#lab-compose:not([hidden])){padding:14px 18px;max-height:96vh}
+#conversation-dialog h2{margin:10px 0 5px;font-size:22px}
+#conversation-dialog p{margin:6px 0;font-size:15px}
+#lab-compose{border-bottom:1px solid #527b73;padding-bottom:10px;margin-bottom:10px}
+#lab-compose label{font-size:17px;font-weight:650;text-align:left;margin-bottom:6px}
+#lab-compose>div{display:flex;gap:10px}
+#lab-question{flex:1;min-width:0;resize:none;border:1px solid #8bc7bb;border-radius:8px;
+ font:18px/1.4 sans-serif;background:#071f24;color:#f1fdf5;padding:10px}
+#lab-question:focus{outline:2px solid #99edce}
+#lab-question::placeholder{color:#adc8c3}
+#lab-send{min-width:102px;margin:0;background:#9ae9ce;color:#092e31;font-weight:bold}
+#lab-hint{display:block;margin-top:6px;text-align:left;color:#cbe1da;font-size:14px}
+#lab-hint[data-error]{color:#ffcf98}
+#conversation-dialog .large-actions button{min-height:45px;padding:6px;margin:3px}
+#conversation-dialog .panel-navigation{top:-14px}

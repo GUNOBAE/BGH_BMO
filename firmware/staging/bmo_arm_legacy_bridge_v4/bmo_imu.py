@@ -44,6 +44,9 @@ class CooperativeI2C:
 
     def _delay(self):
         until = self.clock_ns() + HALF_BIT_NS
+        # Slow GPIO or clock reads can consume the whole half-period.
+        # Always return to poll() so it can check the HID/arm loop budget.
+        yield
         while self.clock_ns() < until:
             yield
 

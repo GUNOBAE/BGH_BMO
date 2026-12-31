@@ -64,6 +64,14 @@ class IMUCandidateTests(unittest.TestCase):
         self.assertEqual(report['transport_status'],'NOT_OPENED')
         self.assertEqual(set(report['candidate_files_sha256']),set(candidate.FILES))
 
+    def test_documented_candidate_hashes_match_both_motor_variants(self):
+        guide = (candidate.ROOT/'README_KR.md').read_text(encoding='utf-8')
+        for keep in (False, True):
+            report = self.invoke(keep_reviewed_motors=keep)
+            for name in ('code.py', 'bmo_arm_bridge.py', 'bmo_imu.py'):
+                with self.subTest(keep=keep, name=name):
+                    self.assertIn(report['candidate_files_sha256'][name], guide)
+
     def test_private_prepare_pins_all_three_sources_and_does_not_touch_board(self):
         settings = self.prepare()
         self.assertEqual(self.board(),self.before)

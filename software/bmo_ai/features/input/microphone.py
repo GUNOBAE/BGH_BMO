@@ -485,6 +485,7 @@ class PttRecorder:
                                speech_window=.6 if effective_vad == "webrtc" else None, **settings)
             gate_started = False
             first_voiced_sample = earliest_voiced_sample = voiced_candidate_sample = voiced_candidate_at = None
+            last_voiced_end = None
             fed_samples, vad_closed = 0, False
             def observed(stage, code, at=None, **metrics):
                 try:
@@ -587,8 +588,14 @@ class PttRecorder:
                         raise MicError(error.code) from None
                 else:
                     voiced_frame = frame_rms >= gate.threshold
-                if voiced_frame and earliest_voiced_sample is None:
-                    earliest_voiced_sample = fed_samples
+                if voiced_frame and not speech_before:
+                    # WebRTC's entry window can expire during a short hesitation.
+                    # Trim from the first connected word, forgetting earlier
+                    # noise after the same silence gap that ends a turn.
+                    if (last_voiced_end is None or voice_evidence is not None
+                            and (fed_samples - last_voiced_end) / gate.sample_rate + 1e-9 >= gate.silence_timeout):
+                        earliest_voiced_sample = fed_samples
+                    last_voiced_end = fed_samples + len(frame_samples)
                 if voiced_frame and voiced_candidate_sample is None:
                     voiced_candidate_sample, voiced_candidate_at = fed_samples, frame.timestamp
                 elif not voiced_frame and not speech_before:
@@ -600,11 +607,9 @@ class PttRecorder:
                 fed_samples += len(frame_samples)
                 speech_after = gate.snapshot()["speech_detected"]
                 if not speech_before and speech_after:
-                    # An initial short word followed by hesitation may not yet
-                    # satisfy min_speech. Never trim that earlier voiced onset.
+                    # Keep the original qualification window for timing.
                     entry = gate.snapshot()
-                    first_voiced_sample = (entry["entry_start_sample"] if voice_evidence is not None
-                                           else earliest_voiced_sample)
+                    first_voiced_sample = earliest_voiced_sample
                     observed("vad", "speech_start", entry["entry_start_timestamp"]
                              if voice_evidence is not None else voiced_candidate_at)
                 if speech_after and voiced_frame:

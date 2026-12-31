@@ -496,7 +496,7 @@ class DesktopRuntime:
                 self._user_cancel.set()
             if self.host is not None:
                 return self.host.queue_command(nonce, command)
-        priority_input = isinstance(command, HostControl) and command.action in ("ptt", "question")
+        priority_input = isinstance(command, HostControl) and command.action in ("ptt", "question", "typed_question")
         if self.character_life and priority_input and self.host is not None and self._ready and self._phase != "error":
             with self._lock:
                 if self._presence:

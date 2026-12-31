@@ -99,6 +99,35 @@ class SensorTests(unittest.TestCase):
         self.assertTrue(sda.released)
         self.assertTrue(bus.scl.value)
 
+    def test_slow_clock_read_cannot_run_an_entire_burst_in_one_poll(self):
+        class SlowClock(Clock):
+            def __call__(self):
+                self.now += imu.HALF_BIT_NS + 1000
+                return self.now
+
+        class ScriptedSDA(Line):
+            def __init__(self):
+                super().__init__()
+                self.values = iter([True, False, False, True, False] + [False] * 112)
+
+            @Line.value.getter
+            def value(self):
+                return next(self.values)
+
+        clock = SlowClock()
+        sensor = imu.MPU6050(imu.CooperativeI2C(ScriptedSDA(), Line(), clock), clock)
+        sensor._configured = True
+        for _ in range(30):
+            before = clock.now
+            sensor.poll()
+            # One cooperative step can finish just beyond its deadline.
+            self.assertLess(clock.now - before, imu.POLL_BUDGET_NS + 50000)
+            if sensor.status == 'READY':
+                break
+            clock.advance(10000000)
+        self.assertEqual(sensor.status, 'READY')
+        self.assertEqual(sensor.axes, (0, 0, 0, 0, 0, 0))
+
     def test_real_raw_six_axes_and_identity_temperature_excluded_no_health_claim(self):
         clock = Clock(); bus = RegisterBus(); sensor = imu.MPU6050(bus, clock)
         progress(sensor, clock, 30)

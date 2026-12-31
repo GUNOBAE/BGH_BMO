@@ -23,6 +23,17 @@ class SoftwareGainTests(unittest.TestCase):
             w.setframerate(16000)
             w.writeframes((12000).to_bytes(2, "little", signed=True) * 400)
 
+    def test_pcm16_attenuation_is_exact_for_every_signed_value(self):
+        import struct
+        from bmo_ai.safe_playback import _reduce_chunk
+
+        values = range(-32768, 32768)
+        block = struct.pack("<65536h", *values)
+        for gain in (0., .00025, .2 ** 3, .25, .5, 1., 2.):
+            with self.subTest(gain=gain):
+                expected = struct.pack("<65536h", *(max(-32768, min(32767, round(v * gain))) for v in values))
+                self.assertEqual(_reduce_chunk(block, 2, gain), expected)
+
     def test_software_gain_reduces_amplitude_without_modifying_original(self):
         before = self.original.read_bytes()
         reduced = attenuated_copy(self.original, .25)
