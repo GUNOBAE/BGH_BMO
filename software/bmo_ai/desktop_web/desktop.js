@@ -1386,6 +1386,21 @@ $('face-volume-mute').onclick=()=>{
  showFaceVolume();submitVolume({level:current.level,muted:!current.muted});
 };
 for(const [id,step] of [['menu-volume-down',-5],['menu-volume-up',5]])$(id).onclick=()=>{const current=volumePending||featureState?.volume;if(current)submitVolume({level:Math.max(0,Math.min(100,Math.round(current.level*100)+step))/100,muted:current.muted});};
+// Keep 1% pointer precision and the established five-point key steps.
+// Menu arrows navigate until the user puts that slider in adjustment mode.
+for(const id of ['master-volume','music-volume'])$(id).addEventListener('keydown',event=>{
+ const slider=event.currentTarget;
+ if(slider.step!=='0.01'||event.isComposing||event.ctrlKey||event.altKey||event.metaKey)return;
+ if(id==='master-volume'&&slider.dataset.bmoAdjusting!=='true')return;
+ const delta={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[event.key];
+ if(!Number.isFinite(delta))return;
+ event.preventDefault();event.stopPropagation();
+ const current=volumePending||featureState?.volume;
+ if(!current)return;
+ const level=Math.max(0,Math.min(100,Math.round(current.level*100)+delta))/100;
+ slider.value=String(level);
+ if(level!==current.level)submitVolume({level,muted:current.muted});
+});
 $('master-volume').oninput=()=>{$('master-volume-value').textContent=Math.round(Number($('master-volume').value)*100)+'%';};
 $('master-volume').onchange=setVolume;$('master-mute').onchange=setVolume;
 $('music-volume').oninput=()=>{$('music-volume-value').textContent=Math.round(Number($('music-volume').value)*100)+'%';};

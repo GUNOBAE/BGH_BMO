@@ -372,6 +372,14 @@ def run(profile='ci-synthetic', chromium='/usr/bin/chromium'):
                     assert page.locator('#face-volume-trigger').is_hidden()
                     volume(.35)
                     page.locator('#music-volume').wait_for(state='visible')
+                    slider = page.locator('#music-volume')
+                    assert slider.get_attribute('step') == '0.01'
+                    slider.fill('0.36')
+                    volume(.36)
+                    slider.press('ArrowLeft')
+                    volume(.31)
+                    slider.fill('0.35')
+                    volume(.35)
                     for _ in range(3):
                         page.locator('#music-volume').press('ArrowRight')
                     volume(.50)
