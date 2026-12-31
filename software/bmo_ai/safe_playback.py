@@ -7,6 +7,8 @@ before ALSA playback, without changing the source WAV or system configuration.
 from __future__ import annotations
 
 import argparse
+from array import array
+import sys
 import math
 from pathlib import Path
 import wave
@@ -28,6 +30,16 @@ def _reduce_chunk(block: bytes, width: int, gain: float) -> bytes:
     """Scale signed little-endian 16/24/32-bit PCM or unsigned 8-bit PCM."""
     if width not in (1, 2, 3, 4) or len(block) % width:
         raise audio.AudioValidationError("Unsupported PCM sample width.", "invalid_wav")
+    # Speech and music on Pi use little-endian signed 16-bit PCM. For
+    # attenuation, every rounded sample is already in range. Avoid slicing
+    # and allocating two temporary bytes objects for every sample.
+    if width == 2 and sys.byteorder == "little" and array("h").itemsize == 2 and 0 <= gain <= 1:
+        if gain == 0:
+            return bytes(len(block))
+        if gain == 1:
+            return bytes(block)
+        samples = array("h", block)
+        return array("h", (round(sample * gain) for sample in samples)).tobytes()
     output = bytearray(len(block))
     signed = width > 1
     center = 128 if width == 1 else 0
